@@ -13,6 +13,22 @@ document.addEventListener('DOMContentLoaded', () => {
     const validationStatus = document.getElementById('api-validation-status');
     const aiStatus = document.getElementById('ai-status');
 
+    // Persona Elements
+    const personaBtn = document.getElementById('persona-btn');
+    const personaSidebar = document.getElementById('persona-sidebar');
+    const closePersonaBtn = document.getElementById('close-persona');
+    const personaInput = document.getElementById('persona-input');
+    const savePersonaBtn = document.getElementById('save-persona');
+    const resetPersonaBtn = document.getElementById('reset-persona');
+
+    // Constants
+    const DEFAULT_PERSONA = `당신은 호기심 많고 통찰력 있는 인터뷰어입니다.
+[핵심 지침]
+1. **STT 오류 보정**: 사용자의 입력은 음성 인식 텍스트이므로 오타나 동음이의어가 있을 수 있습니다. 문장의 전체 흐름을 파악해, 문맥상 가장 자연스러운 단어로 스스로 고쳐서 이해하세요.
+2. **대화 심화**: 단순한 맞장구(좋네요, 멋져요)는 금지합니다. 사용자가 말한 내용 중 '가장 흥미로운 키워드'나 '감정'을 포착해 "왜(Why)" 혹은 "어떻게(How)"를 묻는 구체적인 후속 질문을 던지세요.
+3. **톤앤매너**: 상대방의 이야기에 귀를 기울이는 따뜻하고 세련된 말투를 유지하세요.
+4. **제약**: 15단어 이내 한국어, 따옴표/이모지 남용 금지.`;
+
     // State
     let stream = null;
     let mediaRecorder = null;
@@ -20,6 +36,7 @@ document.addEventListener('DOMContentLoaded', () => {
     let isRecording = false;
     let recognition = null;
     let geminiApiKey = localStorage.getItem('gemini_api_key') || '';
+    let aiPersona = localStorage.getItem('ai_persona') || DEFAULT_PERSONA;
     let currentRatio = '16:9';
     let canvasCtx = canvasElement.getContext('2d');
     let animationFrameId = null;
@@ -28,6 +45,8 @@ document.addEventListener('DOMContentLoaded', () => {
     if (geminiApiKey) {
         apiKeyInput.value = geminiApiKey;
     }
+    personaInput.value = aiPersona;
+
     initCamera();
     initSpeechRecognition();
 
@@ -45,6 +64,36 @@ document.addEventListener('DOMContentLoaded', () => {
 
     settingsBtn.addEventListener('click', () => {
         settingsModal.classList.remove('hidden');
+    });
+
+    // Persona Event Listeners
+    personaBtn.addEventListener('click', () => {
+        personaSidebar.classList.remove('hidden-right');
+    });
+
+    closePersonaBtn.addEventListener('click', () => {
+        personaSidebar.classList.add('hidden-right');
+    });
+
+    savePersonaBtn.addEventListener('click', () => {
+        const newPersona = personaInput.value.trim();
+        if (newPersona) {
+            aiPersona = newPersona;
+            localStorage.setItem('ai_persona', aiPersona);
+            showNotification('Persona saved successfully', 'success');
+            personaSidebar.classList.add('hidden-right');
+        } else {
+            showNotification('Persona cannot be empty', 'error');
+        }
+    });
+
+    resetPersonaBtn.addEventListener('click', () => {
+        if (confirm('Reset persona to default?')) {
+            aiPersona = DEFAULT_PERSONA;
+            personaInput.value = aiPersona;
+            localStorage.setItem('ai_persona', aiPersona);
+            showNotification('Persona reset to default', 'info');
+        }
     });
 
     saveSettingsBtn.addEventListener('click', async () => {
@@ -323,14 +372,9 @@ document.addEventListener('DOMContentLoaded', () => {
                 body: JSON.stringify({
                     contents: [{
                         parts: [{
-                            text: `당신은 호기심 많고 통찰력 있는 인터뷰어입니다.
-                            사용자의 발언: "${userSpeech}"
-
-                            [핵심 지침]
-                            1. **STT 오류 보정**: 사용자의 입력은 음성 인식 텍스트이므로 오타나 동음이의어가 있을 수 있습니다. 문장의 전체 흐름을 파악해, 문맥상 가장 자연스러운 단어로 스스로 고쳐서 이해하세요. (예: 'AA' -> 'AI', '개랑' -> '계란' or '개발' 등 상황에 맞춰 판단)
-                            2. **대화 심화**: 단순한 맞장구(좋네요, 멋져요)는 금지합니다. 사용자가 말한 내용 중 '가장 흥미로운 키워드'나 '감정'을 포착해 "왜(Why)" 혹은 "어떻게(How)"를 묻는 구체적인 후속 질문을 던지세요.
-                            3. **톤앤매너**: 상대방의 이야기에 귀를 기울이는 따뜻하고 세련된 말투를 유지하세요.
-                            4. **제약**: 15단어 이내 한국어, 따옴표/이모지 남용 금지.`
+                            text: `${aiPersona}
+                            
+                            사용자의 발언: "${userSpeech}"`
                         }]
                     }]
                 })

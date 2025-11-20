@@ -1,0 +1,13 @@
+{
+  "name": "video-interview-app",
+  "version": "1.0.0",
+  "description": "An AI-powered video interview practice application",
+  "main": "index.html",
+  "scripts": {
+    "dev": "python3 -m http.server 8000",
+    "start": "python3 -m http.server 8000"
+  },
+  "keywords": ["ai", "interview", "video", "practice"],
+  "author": "",
+  "license": "MIT"
+}
