@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pastel Interview AI</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <div class="app-container">
+        <div id="notification-container"></div>
+        <header>
+            <h1>Interview AI</h1>
+            <button id="settings-btn" class="icon-btn" aria-label="Settings">⚙️</button>
+        </header>
+
+        <main>
+            <div class="video-wrapper">
+                <div id="aspect-ratio-container" class="ratio-16-9">
+                    <video id="camera-feed" autoplay muted playsinline></video>
+                    <canvas id="recording-canvas"></canvas>
+                    <div id="ai-status" class="ai-status hidden"></div>
+                    <div id="overlay-text" class="overlay hidden"></div>
+                </div>
+            </div>
+
+            <div class="controls">
+                <div class="control-group">
+                    <label>Aspect Ratio</label>
+                    <div class="ratio-selector">
+                        <button data-ratio="9:16" class="ratio-btn">9:16</button>
+                        <button data-ratio="16:9" class="ratio-btn active">16:9</button>
+                        <button data-ratio="3:4" class="ratio-btn">3:4</button>
+                        <button data-ratio="1:1" class="ratio-btn">1:1</button>
+                    </div>
+                </div>
+
+                <div class="main-actions">
+                    <button id="record-btn" class="primary-btn">
+                        <span class="record-icon"></span> Start Recording
+                    </button>
+                </div>
+            </div>
+        </main>
+
+        <!-- Settings Modal -->
+        <div id="settings-modal" class="modal hidden">
+            <div class="modal-content">
+                <h2>Settings</h2>
+                <div class="input-group">
+                    <label for="api-key">Gemini API Key</label>
+                    <input type="password" id="api-key" placeholder="Enter your API Key">
+                    <div id="api-validation-status" class="validation-status"></div>
+                </div>
+                <div class="modal-actions">
+                    <button id="save-settings" class="secondary-btn">Save</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+
+</html>
